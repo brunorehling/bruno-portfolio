@@ -1,95 +1,82 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLanguage } from '../context/LenguageContext'
+import type { Lang } from '../utils/translation'
+
+const SECTIONS = ['projetos', 'sobre', 'contato'] as const
 
 export function Nav() {
-  const [open, setOpen] = useState(false)
-  const { t, lang, toggle } = useLanguage()
-  const isEn = lang === 'en'
+  const { t, lang, setLang } = useLanguage()
+  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState<string | null>(null)
 
-  const links = [
-  { label: t.nav.sobre,    href: '#sobre' },
-  { label: t.nav.skills,   href: '#skills' },
-  { label: t.nav.projetos, href: '#projetos' },
-  { label: t.nav.contato,  href: '#contato' },
-]
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    SECTIONS.forEach(id => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <nav className="fixed top-0 left-0 right-0 border-b border-white/10 backdrop-blur-md z-50">
-      <div className="flex justify-between items-center max-w-6xl mx-auto px-6 h-16">
+    <header
+      className={`sticky top-0 z-10 border-b bg-bg/80 backdrop-blur-md backdrop-saturate-150 transition-colors duration-300 ${
+        scrolled ? 'border-line' : 'border-transparent'
+      }`}
+    >
+      <a
+        href="#conteudo"
+        className="absolute -top-12 left-4 rounded-lg bg-accent px-3.5 py-2 font-semibold text-[#1a1205] focus:top-3"
+      >
+        {t.nav.skip}
+      </a>
 
-        <div className="flex items-center gap-1">
-          <span className="text-green font-bold">/bruno</span>
-          <span className="text-muted">.dev</span>
-        </div>
+      <div className="mx-auto flex h-15 max-w-280 items-center justify-between gap-4 px-6 md:px-10">
+        <a href="#top" className="font-semibold tracking-tight text-text">
+          Bruno Rehling
+        </a>
 
-        <ul className="hidden md:flex gap-8 list-none">
-          {links.map(link => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="group relative text-muted hover:text-green transition-colors duration-200 text-xs tracking-widest uppercase"
-              >
-                {link.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-px bg-green group-hover:w-full transition-all duration-200" />
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <button
-          onClick={toggle}
-          className="flex items-center gap-2 group"
-          aria-label="Toggle language"
-        >
-          <img
-            src="./pt-br.webp"
-            alt="PT"
-            className={`w-5 h-5 rounded-full object-cover transition-opacity duration-300 ${isEn ? 'opacity-30' : 'opacity-100'}`}
-          />
-
-          <div className="relative w-10 h-5 bg-bg3 border border-white/10 rounded-full transition-colors duration-300">
-            <div
-              className={`absolute top-0.5 w-4 h-4 bg-green rounded-full shadow-md transition-all duration-300 ${isEn ? 'left-5' : 'left-0.5'}`}
-            />
-          </div>
-
-          <img
-            src="./eua.svg"
-            alt="EN"
-            className={`w-5 h-5 rounded-full object-cover transition-opacity duration-300 ${isEn ? 'opacity-100' : 'opacity-30'}`}
-          />
-        </button>
-
-        <button
-          onClick={() => setOpen(prev => !prev)}
-          className="md:hidden flex flex-col gap-1.25 p-1 group"
-          aria-label="Toggle menu"
-        >
-          <span className={`block w-5.5 h-[1.5px] bg-muted transition-all duration-250 origin-center
-            ${open ? 'translate-y-[6.5px] rotate-45 bg-green' : ''}`} />
-          <span className={`block w-5.5 h-[1.5px] bg-muted transition-all duration-250
-            ${open ? 'opacity-0' : ''}`} />
-          <span className={`block w-5.5 h-[1.5px] bg-muted transition-all duration-250 origin-center
-            ${open ? 'translate-y-[-6.5px] -rotate-45 bg-green' : ''}`} />
-        </button>
-      </div>
-
-      {open && (
-        <div className="md:hidden border-t border-white/6 flex flex-col py-2">
-          {links.map(link => (
+        <nav aria-label={t.nav.label} className="hidden gap-1 md:flex">
+          {SECTIONS.map(id => (
             <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="px-6 py-3 text-muted hover:text-green text-xs tracking-widest uppercase 
-                         border-l-2 border-transparent hover:border-green transition-all duration-200"
+              key={id}
+              href={`#${id}`}
+              aria-current={active === id ? 'true' : undefined}
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-text-3 transition-colors duration-200 hover:bg-surface-2 hover:text-text aria-[current=true]:text-text"
             >
-              {link.label}
+              {t.nav[id]}
             </a>
           ))}
+        </nav>
+
+        <div
+          role="group"
+          aria-label={t.nav.idioma}
+          className="inline-flex rounded-full border border-line-strong bg-surface p-0.75"
+        >
+          {(['pt', 'en'] as Lang[]).map(l => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={lang === l}
+              onClick={() => setLang(l)}
+              className="cursor-pointer rounded-full px-2.75 py-1.25 font-mono text-xs font-medium uppercase leading-none text-text-3 transition-colors duration-200 hover:text-text aria-pressed:bg-text aria-pressed:text-bg"
+            >
+              {l}
+            </button>
+          ))}
         </div>
-      )}
-    </nav>
+      </div>
+    </header>
   )
 }

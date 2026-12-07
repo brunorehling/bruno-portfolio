@@ -1,44 +1,48 @@
 import { useLanguage } from '../context/LenguageContext'
+import { links } from '../utils/translation'
+import { GithubIcon, LinkedinIcon, MailIcon } from './Icons'
+
+const socials = [
+  { label: 'GitHub', href: links.github, Icon: GithubIcon, external: true },
+  { label: 'LinkedIn', href: links.linkedin, Icon: LinkedinIcon, external: true },
+  { label: 'Email', href: `mailto:${links.email}`, Icon: MailIcon, external: false },
+]
 
 export function Hero() {
   const { t } = useLanguage()
 
   return (
-    <section id="hero" className="min-h-screen flex flex-col justify-center pt-16">
-
-      <div className="flex items-center justify-center max-w-70 rounded-4xl text-green bg-green/8 border border-green/20">
-        <div className="bg-green w-2 h-2 rounded-full mr-2 blink" />
-        <h1>
-            {t.hero.status}
+    <section id="top" className="pt-24 pb-20 md:pt-34 md:pb-28">
+      <div className="mx-auto max-w-280 px-6 md:px-10">
+        <h1 className="rise max-w-[17ch] text-[clamp(2.25rem,1.2rem+4.2vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-balance text-text">
+          {t.hero.titulo}
         </h1>
+
+        <p className="rise mt-6 max-w-[56ch] text-[1.0625rem] text-pretty [animation-delay:80ms]">
+          {t.hero.descricao}
+        </p>
+
+        <div className="rise mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 [animation-delay:160ms]">
+          <p className="inline-flex items-center gap-2.5 text-[0.9375rem] text-text">
+            {t.hero.status}
+          </p>
+
+          <ul className="flex gap-1">
+            {socials.map(({ label, href, Icon, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  aria-label={label}
+                  {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+                  className="grid size-10 place-items-center rounded-lg text-text-3 transition-colors duration-200 hover:bg-surface-2 hover:text-text"
+                >
+                  <Icon className="size-5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <p className=" text-dim mt-5 mb-5">
-        {t.hero.badge}
-      </p>
-
-      <p className="text-6xl mb-10">
-        {t.hero.saudacao} <br /> {t.hero.sou} <span className="font-bold text-green">Bruno</span> —<br /> {t.hero.titulo}
-      </p>
-      
-      <p className="text-xl text-muted max-w-2xl">
-        {t.hero.descricao} <span className="font-bold text-green">{t.hero.descricao2}</span> {t.hero.descricao3}
-      </p>
-
-      <div className="flex gap-4 mt-8">
-        <a
-          href="#projetos"
-          className="flex items-center justify-center bg-green text-black font-bold py-3 px-6 rounded-xl hover:bg-green/80 transition-colors duration-200 text-sm"
-        > 
-        &lt;&gt; {t.hero.btn1}
-      </a>
-      <a
-        href="#contato"
-        className="flex items-center justify-center bg-bg3 text-muted border border-white/10 font-bold py-3 px-6 rounded-xl hover:text-white hover:border-white/20 transition-all duration-200 text-sm"
-      >
-        {t.hero.btn2}
-      </a>
-    </div>
-
     </section>
   )
 }
